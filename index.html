@@ -27,35 +27,43 @@
   <!-- Contêiner centralizado com largura máxima -->
   <div class="container">
 
-    <!-- Cartão superior com envio de CSVs e controles -->
+    <!-- Cartão superior com seleção de fontes e controles -->
     <header>
       <!-- Título principal -->
       <h1>Bíblia Interlinear — Coluna Única</h1>
 
-      <!-- Grade com os dois campos de upload de CSV -->
+      <!-- Seletores de fonte das Bíblias já salvas no repositório -->
       <div class="upload-grid">
 
-        <!-- Upload do CSV em português -->
+        <!-- Seletor da linha superior (letra menor) -->
         <div class="file-box">
-          <!-- Rótulo do arquivo em português -->
-          <label for="csvPt"><strong>1. CSV em Português:</strong></label><br />
+          <!-- Rótulo da fonte superior -->
+          <label for="topSourceSelect"><strong>Fonte superior (letra menor):</strong></label><br />
 
-          <!-- Input de arquivo CSV em português -->
-          <input type="file" id="csvPt" accept=".csv" />
+          <!-- Começa sem versão selecionada por padrão -->
+          <select id="topSourceSelect" aria-label="Selecionar fonte superior">
+            <option value="" selected>Selecionar Versão</option>
+            <option value="pt">Português (ACF)</option>
+            <option value="en">Inglês (KJV)</option>
+          </select>
         </div>
 
-        <!-- Upload do CSV em inglês -->
+        <!-- Seletor da linha principal (letra maior + número do versículo) -->
         <div class="file-box">
-          <!-- Rótulo do arquivo em inglês -->
-          <label for="csvEn"><strong>2. CSV em Inglês:</strong></label><br />
+          <!-- Rótulo da fonte principal -->
+          <label for="mainSourceSelect"><strong>Fonte principal (letra maior + nº):</strong></label><br />
 
-          <!-- Input de arquivo CSV em inglês -->
-          <input type="file" id="csvEn" accept=".csv" />
+          <!-- Começa sem versão selecionada por padrão -->
+          <select id="mainSourceSelect" aria-label="Selecionar fonte principal">
+            <option value="" selected>Selecionar Versão</option>
+            <option value="pt">Português (ACF)</option>
+            <option value="en">Inglês (KJV)</option>
+          </select>
         </div>
 
       </div>
 
-      <!-- Barra de controles exibida após carregar os dois CSVs -->
+      <!-- Barra de controles exibida após selecionar e carregar as versões -->
       <div class="controls" id="controls" style="display: none;">
 
         <!-- Seletor de livro -->
@@ -74,15 +82,6 @@
 
           <!-- Modo normal sem distribuição -->
           <option value="normal">Normal (sem distribuição, fonte padrão)</option>
-        </select>
-
-        <!-- Seletor da ordem entre português e inglês -->
-        <select id="orderSelect" aria-label="Ordem dos idiomas">
-          <!-- Português em cima e inglês embaixo -->
-          <option value="pt-top-en-bottom">PT em cima / EN embaixo</option>
-
-          <!-- Inglês em cima e português embaixo -->
-          <option value="en-top-pt-bottom">EN em cima / PT embaixo</option>
         </select>
 
         <!-- Grupo dos 4 botões de alinhamento exclusivos para a linha em Português -->
@@ -130,8 +129,8 @@
 
     <!-- Área principal de leitura -->
     <main class="reader-box" id="reader">
-      <!-- Mensagem inicial antes do carregamento dos CSVs -->
-      <p class="empty-msg">Carregue os dois arquivos .csv para exibir o texto no formato interlinear.</p>
+      <!-- Mensagem inicial antes de selecionar as versões -->
+      <p class="empty-msg">Selecione as versões acima para carregar e exibir a Bíblia.</p>
     </main>
 
   </div>

@@ -1,8 +1,15 @@
-// Armazena as linhas brutas do CSV em português
-let biblePt = [];
+// Mapeia cada opção do select para o caminho exato do arquivo na pasta do projeto
+// ATENÇÃO: Confira se o nome do arquivo em português abaixo é idêntico ao da sua pasta!
+const SOURCE_FILES = {
+  pt: './ACF.csv',
+  en: './kjvlite_utf8.csv'
+};
 
-// Armazena as linhas brutas do CSV em inglês
-let bibleEn = [];
+// Cache em memória para cada versão já carregada
+const loadedSources = {
+  pt: null,
+  en: null
+};
 
 // Armazena os versículos combinados por "Livro__Capítulo__Versículo"
 let mergedData = {};
@@ -31,38 +38,30 @@ const BOOK_NAMES = {
   "64": "3 João", "65": "Judas", "66": "Apocalipse"
 };
 
-// Conecta os eventos de arquivos, selects e dos 4 botões de alinhamento do português
 document.addEventListener('DOMContentLoaded', () => {
-  // Busca os elementos principais na página
-  const csvPt = document.getElementById('csvPt');
-  const csvEn = document.getElementById('csvEn');
+  const topSourceSelect = document.getElementById('topSourceSelect');
+  const mainSourceSelect = document.getElementById('mainSourceSelect');
   const modeSelect = document.getElementById('modeSelect');
-  const orderSelect = document.getElementById('orderSelect');
   const alignButtons = document.querySelectorAll('.align-btn[data-pt-align]');
 
-  // Registra o evento de upload do CSV em português
-  if (csvPt) csvPt.addEventListener('change', (e) => loadCSV(e.target.files[0], 'pt'));
+  if (topSourceSelect) topSourceSelect.addEventListener('change', handleSourceSelection);
+  if (mainSourceSelect) mainSourceSelect.addEventListener('change', handleSourceSelection);
 
-  // Registra o evento de upload do CSV em inglês
-  if (csvEn) csvEn.addEventListener('change', (e) => loadCSV(e.target.files[0], 'en'));
+  if (modeSelect) {
+    modeSelect.addEventListener('change', () => {
+      if (booksList.length) renderChapter();
+    });
+  }
 
-  // Re-renderiza o capítulo quando o modo de exibição muda
-  if (modeSelect) modeSelect.addEventListener('change', () => renderChapter());
-
-  // Re-renderiza o capítulo quando a ordem PT/EN muda
-  if (orderSelect) orderSelect.addEventListener('change', () => renderChapter());
-
-  // Percorre os 4 botões de alinhamento para ativar o clique de cada um
   alignButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      // Lê o modo de alinhamento definido no atributo data-pt-align do botão clicado
       ptAlignMode = btn.getAttribute('data-pt-align') || 'left';
 
-      // Atualiza a classe visual .active apenas no botão clicado
       alignButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
 
-      // Re-renderiza o conteúdo atual aplicando o novo alinhamento na linha em português
+      if (!booksList.length) return;
+
       const searchInput = document.getElementById('searchInput');
       if (searchInput && searchInput.value.trim()) {
         searchVerses();
@@ -72,18 +71,96 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Recalcula o deslocamento horizontal do português quando a janela é redimensionada
   window.addEventListener('resize', () => {
     requestAnimationFrame(alignPtToEnglishStart);
   });
 });
 
-// Remove tags e caracteres mal codificados do texto bíblico
+// Carrega uma fonte específica apenas se ainda não estiver em memória
+async function ensureSourceLoaded(langKey) {
+  if (!langKey || !SOURCE_FILES[langKey]) return null;
+  if (loadedSources[langKey]) return loadedSources[langKey];
+
+  const url = SOURCE_FILES[langKey];
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Arquivo não encontrado: ${url} (HTTP ${response.status})`);
+  }
+
+  const csvText = await response.text();
+  const rows = await new Promise((resolve, reject) => {
+    Papa.parse(csvText, {
+      header: false,
+      skipEmptyLines: true,
+      complete: function(results) {
+        let data = results.data || [];
+        if (data.length && isNaN(parseInt(data[0][1], 10))) {
+          data.shift();
+        }
+        resolve(data);
+      },
+      error: function(err) {
+        reject(err);
+      }
+    });
+  });
+
+  loadedSources[langKey] = rows;
+  return rows;
+}
+
+// Disparado somente quando o usuário muda algum dos seletores de versão
+async function handleSourceSelection() {
+  const topLang = document.getElementById('topSourceSelect')?.value || '';
+  const mainLang = document.getElementById('mainSourceSelect')?.value || '';
+  const reader = document.getElementById('reader');
+  const controls = document.getElementById('controls');
+
+  // Exige que as duas versões sejam selecionadas antes de exibir
+  if (!topLang || !mainLang) {
+    if (controls) controls.style.display = 'none';
+    if (reader) {
+      reader.innerHTML = '<p class="empty-msg">Selecione as duas versões acima para exibir a Bíblia.</p>';
+    }
+    return;
+  }
+
+  if (reader) {
+    reader.innerHTML = '<p class="empty-msg">Carregando versões selecionadas...</p>';
+  }
+
+  try {
+    // Carrega apenas as versões escolhidas (ou pega do cache se já foram carregadas)
+    await Promise.all([
+      ensureSourceLoaded(topLang),
+      ensureSourceLoaded(mainLang)
+    ]);
+
+    const hadBooksBefore = booksList.length > 0;
+    const prevBook = document.getElementById('bookSelect')?.value || '';
+    const prevChapter = document.getElementById('chapterSelect')?.value || '';
+
+    processSelectedBibles(topLang, mainLang);
+
+    // Mantém o livro e capítulo atuais se o usuário apenas trocou as versões de lado
+    if (hadBooksBefore && prevBook) {
+      const bookSelect = document.getElementById('bookSelect');
+      if (bookSelect && Array.from(bookSelect.options).some(o => o.value === prevBook)) {
+        bookSelect.value = prevBook;
+        populateChapters(prevChapter);
+      }
+    }
+  } catch (err) {
+    if (controls) controls.style.display = 'none';
+    if (reader) {
+      reader.innerHTML = `<p class="empty-msg">Erro ao carregar: ${escapeHtml(err.message)}</p>`;
+    }
+  }
+}
+
 function cleanBibleText(raw) {
-  // Retorna vazio se não houver texto
   if (!raw) return '';
 
-  // Limpa marcações, notas e ruídos de codificação
   return String(raw)
     .replace(/<rf>[\s\S]*?<\/?rf>/gi, ' ')
     .replace(/\b(Heb|Gr)\.\s+[^.?!;]+[.?!;]?/g, ' ')
@@ -98,45 +175,15 @@ function cleanBibleText(raw) {
     .trim();
 }
 
-// Lê o CSV usando PapaParse e chama processBibles() quando ambos os idiomas estiverem carregados
-function loadCSV(file, lang) {
-  // Encerra se nenhum arquivo foi escolhido
-  if (!file) return;
+function processSelectedBibles(topLang, mainLang) {
+  const topRows = loadedSources[topLang] || [];
+  const mainRows = loadedSources[mainLang] || [];
 
-  // Faz o parse UTF-8 do CSV
-  Papa.parse(file, {
-    header: false,
-    skipEmptyLines: true,
-    encoding: "UTF-8",
-    complete: function(results) {
-      let rows = results.data || [];
-
-      // Remove linha de cabeçalho caso a coluna 1 não seja numérica
-      if (rows.length && isNaN(parseInt(rows[0][1]))) {
-        rows.shift();
-      }
-
-      // Guarda as linhas no array correspondente ao idioma
-      if (lang === 'pt') biblePt = rows;
-      if (lang === 'en') bibleEn = rows;
-
-      // Processa os dados quando PT e EN estiverem prontos
-      if (biblePt.length && bibleEn.length) {
-        processBibles();
-      }
-    }
-  });
-}
-
-// Cruza os versículos PT e EN e exibe os controles da aplicação
-function processBibles() {
   mergedData = {};
   booksList = [];
   const bookSet = new Set();
 
-  // Percorre cada linha do CSV em português
-  biblePt.forEach((row, index) => {
-    // Ignora linhas incompletas
+  mainRows.forEach((row, index) => {
     if (!row || row.length < 4) return;
 
     const rawBook = String(row[0] || '').trim();
@@ -144,40 +191,43 @@ function processBibles() {
     const chapter = String(row[1] || '').trim();
     const verse = String(row[2] || '').trim();
 
-    const textPt = cleanBibleText(row[3]);
-    const textEn = (bibleEn[index] && bibleEn[index][3]) ? cleanBibleText(bibleEn[index][3]) : '';
+    const mainText = cleanBibleText(row[3]);
+    const topText = (topRows[index] && topRows[index][3]) ? cleanBibleText(topRows[index][3]) : '';
 
-    // Exige livro, capítulo e versículo válidos
     if (!bookName || !chapter || !verse) return;
 
     const key = `${bookName}__${chapter}__${verse}`;
-    mergedData[key] = { book: bookName, chapter, verse, pt: textPt, en: textEn };
+    mergedData[key] = {
+      book: bookName,
+      chapter,
+      verse,
+      topText,
+      mainText,
+      topLang,
+      mainLang
+    };
 
-    // Registra o livro na lista caso ainda não exista
     if (!bookSet.has(bookName)) {
       bookSet.add(bookName);
       booksList.push(bookName);
     }
   });
 
-  // Exibe mensagem caso nenhum livro tenha sido identificado
   if (!booksList.length) {
     const reader = document.getElementById('reader');
     if (reader) {
       reader.innerHTML =
-        '<p class="empty-msg">Não foi possível ler livros/capítulos/versículos. Verifique a estrutura das colunas do CSV.</p>';
+        '<p class="empty-msg">Não foi possível ler livros/capítulos/versículos. Verifique as colunas do CSV.</p>';
     }
     return;
   }
 
   populateBooks();
 
-  // Exibe a barra de controles
   const controls = document.getElementById('controls');
   if (controls) controls.style.display = 'flex';
 }
 
-// Preenche o seletor de livros
 function populateBooks() {
   const bookSelect = document.getElementById('bookSelect');
   if (!bookSelect) return;
@@ -185,16 +235,14 @@ function populateBooks() {
   bookSelect.innerHTML = booksList
     .map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`)
     .join('');
-  bookSelect.onchange = populateChapters;
+  bookSelect.onchange = () => populateChapters();
   populateChapters();
 }
 
-// Preenche o seletor de capítulos para o livro selecionado
-function populateChapters() {
+function populateChapters(preferredChapter = '') {
   const selectedBook = document.getElementById('bookSelect')?.value || '';
   const chapters = new Set();
 
-  // Coleta os capítulos pertencentes ao livro escolhido
   Object.values(mergedData).forEach(item => {
     if (item.book === selectedBook) chapters.add(item.chapter);
   });
@@ -205,11 +253,15 @@ function populateChapters() {
   chapterSelect.innerHTML = Array.from(chapters)
     .map(c => `<option value="${escapeHtml(c)}">Capítulo ${escapeHtml(c)}</option>`)
     .join('');
+
+  if (preferredChapter && chapters.has(preferredChapter)) {
+    chapterSelect.value = preferredChapter;
+  }
+
   chapterSelect.onchange = renderChapter;
   renderChapter();
 }
 
-// Renderiza o capítulo selecionado no livro atual
 function renderChapter() {
   const book = document.getElementById('bookSelect')?.value || '';
   const chapter = document.getElementById('chapterSelect')?.value || '';
@@ -218,52 +270,43 @@ function renderChapter() {
   renderInterlinear(verses, `${book} ${chapter}`, false);
 }
 
-// Busca versículos em PT ou EN contendo o termo digitado
 function searchVerses() {
   const term = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
 
-  // Volta ao capítulo atual se o campo estiver vazio
   if (!term) return renderChapter();
 
   const results = Object.values(mergedData)
-    .filter(v => v.pt.toLowerCase().includes(term) || v.en.toLowerCase().includes(term))
+    .filter(v => v.topText.toLowerCase().includes(term) || v.mainText.toLowerCase().includes(term))
     .slice(0, 60);
 
   renderInterlinear(results, `Resultados para "${term}"`, true);
 }
 
-// Renderiza os versículos em fluxo contínuo com português em cima e inglês em baixo
 function renderInterlinear(verses, title, showFullRef) {
   const reader = document.getElementById('reader');
   if (!reader) return;
 
-  // Exibe mensagem caso nenhum versículo seja encontrado
   if (!verses.length) {
     reader.innerHTML = '<p class="empty-msg">Nenhum versículo encontrado.</p>';
     return;
   }
 
   const mode = document.getElementById('modeSelect')?.value || 'chunks';
-  const order = document.getElementById('orderSelect')?.value || 'pt-top-en-bottom';
-  const isPtTop = order === 'pt-top-en-bottom';
 
   let html = `
     <div class="chapter-heading">${escapeHtml(title)}</div>
     <div class="interlinear-flow" data-mode="${escapeHtml(mode)}" data-pt-align="${escapeHtml(ptAlignMode)}">
   `;
 
-  // Percorre cada versículo em sequência contínua sem forçar quebra de parágrafo entre versículos
   verses.forEach(v => {
     const refLabel = showFullRef ? `${v.book} ${v.chapter}:${v.verse}` : v.verse;
-    const topText = isPtTop ? v.pt : v.en;
-    const bottomText = isPtTop ? v.en : v.pt;
-    const topClass = isPtTop ? 'verse-pt-line lang-pt' : 'verse-en-line lang-en';
-    const bottomClass = isPtTop ? 'verse-en-line lang-en' : 'verse-pt-line lang-pt';
+    const topClass = v.topLang === 'pt' ? 'verse-pt-line lang-pt' : 'verse-en-line lang-en';
+    const mainClass = v.mainLang === 'pt' ? 'verse-pt-line lang-pt' : 'verse-en-line lang-en';
 
     html += `
       <span class="verse-unit">
-        <span class="${topClass}">${escapeHtml(topText)}</span>
-        <span class="verse-badge">${escapeHtml(refLabel)}</span><span class="${bottomClass}">${escapeHtml(bottomText)}</span>
+        <span class="${topClass}">${escapeHtml(v.topText)}</span>
+        <span class="verse-badge">${escapeHtml(refLabel)}</span><span class="${mainClass}">${escapeHtml(v.mainText)}</span>
       </span>
     `;
   });
@@ -271,12 +314,9 @@ function renderInterlinear(verses, title, showFullRef) {
   html += `</div>`;
   reader.innerHTML = html;
 
-  // Posiciona o início do português alinhado ao ponto de início do versículo em inglês na tela
   requestAnimationFrame(alignPtToEnglishStart);
 }
 
-// Alinha o início horizontal do texto em Português ao ponto onde o versículo em Inglês começa
-// Alinha o início do texto em Português exatamente à primeira palavra do versículo em Inglês
 function alignPtToEnglishStart() {
   const flow = document.querySelector('.interlinear-flow');
   if (!flow) return;
@@ -284,20 +324,16 @@ function alignPtToEnglishStart() {
   const flowRect = flow.getBoundingClientRect();
   const units = flow.querySelectorAll('.verse-unit');
 
-  // Percorre cada unidade para medir onde começa a primeira palavra do texto em inglês
   units.forEach(unit => {
     const ptEl = unit.querySelector('.lang-pt');
-    const enEl = unit.querySelector('.verse-en-line');
+    const mainEl = unit.querySelector('.verse-badge + span');
 
-    // Ignora unidades incompletas
-    if (!ptEl || !enEl) return;
+    if (!ptEl || !mainEl) return;
 
-    // Reseta o deslocamento anterior antes de medir
     ptEl.style.marginLeft = '0px';
     ptEl.style.maxWidth = '100%';
 
-    // Localiza o primeiro nó de texto não vazio dentro do elemento em inglês
-    const walker = document.createTreeWalker(enEl, NodeFilter.SHOW_TEXT, {
+    const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         return node.nodeValue && node.nodeValue.trim().length > 0
           ? NodeFilter.FILTER_ACCEPT
@@ -306,9 +342,8 @@ function alignPtToEnglishStart() {
     });
 
     const firstTextNode = walker.nextNode();
-    let firstWordLeft = enEl.getBoundingClientRect().left;
+    let firstWordLeft = mainEl.getBoundingClientRect().left;
 
-    // Usa um Range para pegar a posição exata da primeira palavra visível
     if (firstTextNode) {
       const text = firstTextNode.nodeValue;
       const match = text.match(/\S+/);
@@ -327,13 +362,11 @@ function alignPtToEnglishStart() {
     const maxAllowedOffset = Math.max(0, Math.floor(flowRect.width * 0.75));
     const safeOffset = Math.min(rawOffset, maxAllowedOffset);
 
-    // Aplica o deslocamento à esquerda e ajusta a largura máxima até o limite da página
     ptEl.style.marginLeft = `${safeOffset}px`;
     ptEl.style.maxWidth = `calc(100% - ${safeOffset}px)`;
   });
 }
 
-// Escapa caracteres especiais para evitar problemas de HTML na tela
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
