@@ -30,7 +30,7 @@
     <!-- Cartão superior com seleção de fontes e controles -->
     <header>
       <!-- Título principal -->
-      <h1>Bíblia Interlinear — Coluna Única</h1>
+      <h1>Bíblia Bilíngue</h1>
 
       <!-- Seletores de fonte das Bíblias já salvas no repositório -->
       <div class="upload-grid">
@@ -84,34 +84,39 @@
           <option value="normal">Normal (sem distribuição, fonte padrão)</option>
         </select>
 
-        <!-- Grupo dos 4 botões de alinhamento exclusivos para a linha em Português -->
-        <div class="align-group" role="group" aria-label="Alinhamento do texto em Português">
+        <!-- Grupo dos 4 botões de alinhamento exclusivos para a linha superior -->
+        <div class="align-group" role="group" aria-label="Alinhamento da linha superior">
           <!-- Rótulo curto indicando que os botões afetam apenas o português -->
-          <span class="align-label">PT:</span>
+          <span class="align-label">Topo:</span>
 
-          <!-- Botão 1: alinha o português à esquerda -->
-          <button type="button" class="align-btn active" data-pt-align="left" title="Alinhar Português à esquerda">
+          <!-- Grupo dos 4 botões de alinhamento exclusivos para a linha superior -->
+        <div class="align-group" role="group" aria-label="Alinhamento da linha superior">
+          <!-- Rótulo curto indicando que os botões afetam a linha superior -->
+          <span class="align-label">Topo:</span>
+
+          <!-- Botão 1: alinha a linha superior à esquerda -->
+          <button type="button" class="align-btn active" data-pt-align="left" title="Alinhar linha superior à esquerda">
             <span class="align-icon icon-left" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
           </button>
 
-          <!-- Botão 2: centraliza o português -->
-          <button type="button" class="align-btn" data-pt-align="center" title="Centralizar Português">
+          <!-- Botão 2: centraliza a linha superior -->
+          <button type="button" class="align-btn" data-pt-align="center" title="Centralizar linha superior">
             <span class="align-icon icon-center" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
           </button>
 
-          <!-- Botão 3: alinha o português à direita -->
-          <button type="button" class="align-btn" data-pt-align="right" title="Alinhar Português à direita">
+          <!-- Botão 3: alinha a linha superior à direita -->
+          <button type="button" class="align-btn" data-pt-align="right" title="Alinhar linha superior à direita">
             <span class="align-icon icon-right" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
           </button>
 
-          <!-- Botão 4: aplica a distribuição/justificação atual na linha em português -->
-          <button type="button" class="align-btn" data-pt-align="justify" title="Distribuir / Justificar Português">
+          <!-- Botão 4: aplica a distribuição/justificação na linha superior -->
+          <button type="button" class="align-btn" data-pt-align="justify" title="Distribuir / Justificar linha superior">
             <span class="align-icon icon-justify" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>

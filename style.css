@@ -42,7 +42,7 @@ h1 {
   color: var(--primary);
 }
 
-/* Organiza os dois campos de envio de CSV em duas colunas */
+/* Organiza os dois campos de seleção de versão em duas colunas */
 .upload-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -50,7 +50,7 @@ h1 {
   margin-bottom: 14px;
 }
 
-/* Estiliza cada caixa individual de seleção de arquivo CSV */
+/* Estiliza cada caixa individual de seleção de versão */
 .file-box {
   border: 1px dashed #cbd5e1;
   padding: 10px 12px;
@@ -59,7 +59,7 @@ h1 {
   font-size: 0.9rem;
 }
 
-/* Organiza os controles de livro, capítulo, modo, ordem, alinhamento e busca */
+/* Organiza os controles de livro, capítulo, modo, alinhamento e busca */
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -98,7 +98,7 @@ button:hover {
   opacity: 0.92;
 }
 
-/* Agrupa o rótulo PT: e os 4 botões de alinhamento do Português */
+/* Agrupa o rótulo e os 4 botões de alinhamento da linha superior */
 .align-group {
   display: inline-flex;
   align-items: center;
@@ -109,7 +109,7 @@ button:hover {
   border: 1px solid #cbd5e1;
 }
 
-/* Estiliza o rótulo PT: ao lado dos botões de alinhamento */
+/* Estiliza o rótulo ao lado dos botões de alinhamento */
 .align-label {
   font-size: 0.85rem;
   font-weight: 700;
@@ -216,8 +216,8 @@ button:hover {
   max-width: 100%;
 }
 
-/* Posiciona o português em cima, começando no ponto do versículo e indo até o limite da largura */
-.verse-pt-line {
+/* Padroniza a linha superior (independente da versão escolhida) acima da linha principal */
+.verse-top-line {
   display: block;
   font-style: italic;
   font-size: 0.82rem;
@@ -227,14 +227,12 @@ button:hover {
   margin-bottom: 2px;
   max-width: 100%;
   white-space: normal !important;
-  word-spacing: normal !important;
-  letter-spacing: normal !important;
   overflow-wrap: break-word;
   word-wrap: break-word;
 }
 
-/* Mantém o texto em inglês em baixo em fluxo contínuo dentro da margem */
-.verse-en-line {
+/* Padroniza a linha principal (independente da versão escolhida) em fluxo contínuo */
+.verse-main-line {
   display: inline;
   font-weight: 700;
   font-size: 1.22rem;
@@ -244,37 +242,31 @@ button:hover {
   word-wrap: break-word;
 }
 
-/* Alinha o texto em Português à esquerda sem esticar palavras */
-.interlinear-flow[data-pt-align="left"] .lang-pt {
+/* Alinha a linha superior à esquerda sem esticar palavras */
+.interlinear-flow[data-pt-align="left"] .verse-top-line {
   text-align: left !important;
   word-spacing: normal !important;
   letter-spacing: normal !important;
 }
 
-/* Centraliza o texto em Português sem esticar palavras */
-.interlinear-flow[data-pt-align="center"] .lang-pt {
+/* Centraliza a linha superior sem esticar palavras */
+.interlinear-flow[data-pt-align="center"] .verse-top-line {
   text-align: center !important;
   word-spacing: normal !important;
   letter-spacing: normal !important;
 }
 
-/* Alinha o texto em Português à direita sem esticar palavras */
-.interlinear-flow[data-pt-align="right"] .lang-pt {
+/* Alinha a linha superior à direita sem esticar palavras */
+.interlinear-flow[data-pt-align="right"] .verse-top-line {
   text-align: right !important;
   word-spacing: normal !important;
   letter-spacing: normal !important;
 }
 
-/* Justifica/distribui o texto em Português quando o modo justify está ativo */
-.interlinear-flow[data-pt-align="justify"] .lang-pt {
+/* Justifica a linha superior até o limite definido */
+.interlinear-flow[data-pt-align="justify"] .verse-top-line {
   text-align: justify !important;
-}
-
-/* Alinha o texto em Português à esquerda sem esticar palavras */
-.interlinear-flow[data-pt-align="left"] .lang-pt {
-  text-align: left !important;
-  word-spacing: normal !important;
-  letter-spacing: normal !important;
+  text-align-last: justify !important;
 }
 
 /* Estiliza mensagens de aviso ou ausência de resultados */
@@ -288,13 +280,13 @@ button:hover {
 
 /* Ajustes para telas pequenas até 640px */
 @media (max-width: 640px) {
-  /* Coloca os campos de upload em uma coluna no celular */
+  /* Coloca os campos de seleção em uma coluna no celular */
   .upload-grid {
     grid-template-columns: 1fr;
   }
 
   /* Reduz ligeiramente o tamanho da fonte principal no celular */
-  .verse-en-line {
+  .verse-main-line {
     font-size: 1.1rem;
   }
 }

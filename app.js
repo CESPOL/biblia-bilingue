@@ -1,5 +1,4 @@
 // Mapeia cada opção do select para o caminho exato do arquivo na pasta do projeto
-// ATENÇÃO: Confira se o nome do arquivo em português abaixo é idêntico ao da sua pasta!
 const SOURCE_FILES = {
   pt: './ACF.csv',
   en: './kjvlite_utf8.csv'
@@ -17,7 +16,7 @@ let mergedData = {};
 // Armazena a lista de livros encontrados
 let booksList = [];
 
-// Armazena o alinhamento atual exclusivo da linha em Português ('left', 'center', 'right' ou 'justify')
+// Armazena o alinhamento atual da linha superior ('left', 'center', 'right' ou 'justify')
 let ptAlignMode = 'left';
 
 // Mapeia números de livros (1 a 66) para nomes em português
@@ -38,21 +37,25 @@ const BOOK_NAMES = {
   "64": "3 João", "65": "Judas", "66": "Apocalipse"
 };
 
+// Conecta eventos da página, seletores de versão, modo, alinhamento e redimensionamento
 document.addEventListener('DOMContentLoaded', () => {
   const topSourceSelect = document.getElementById('topSourceSelect');
   const mainSourceSelect = document.getElementById('mainSourceSelect');
   const modeSelect = document.getElementById('modeSelect');
   const alignButtons = document.querySelectorAll('.align-btn[data-pt-align]');
 
+  // Dispara carregamento quando a versão superior ou principal muda
   if (topSourceSelect) topSourceSelect.addEventListener('change', handleSourceSelection);
   if (mainSourceSelect) mainSourceSelect.addEventListener('change', handleSourceSelection);
 
+  // Re-renderiza o capítulo mantendo o mesmo formato ao trocar o modo de exibição
   if (modeSelect) {
     modeSelect.addEventListener('change', () => {
       if (booksList.length) renderChapter();
     });
   }
 
+  // Configura os 4 botões de alinhamento da linha superior
   alignButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       ptAlignMode = btn.getAttribute('data-pt-align') || 'left';
@@ -71,12 +74,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Recalcula o posicionamento horizontal da linha superior ao redimensionar a tela
   window.addEventListener('resize', () => {
-    requestAnimationFrame(alignPtToEnglishStart);
+    requestAnimationFrame(alignTopToMainStart);
   });
 });
 
-// Carrega uma fonte específica apenas se ainda não estiver em memória
+// Carrega uma versão específica apenas se ainda não estiver no cache em memória
 async function ensureSourceLoaded(langKey) {
   if (!langKey || !SOURCE_FILES[langKey]) return null;
   if (loadedSources[langKey]) return loadedSources[langKey];
@@ -109,14 +113,14 @@ async function ensureSourceLoaded(langKey) {
   return rows;
 }
 
-// Disparado somente quando o usuário muda algum dos seletores de versão
+// Carrega e aplica as versões escolhidas mantendo livro e capítulo atuais quando já carregados
 async function handleSourceSelection() {
   const topLang = document.getElementById('topSourceSelect')?.value || '';
   const mainLang = document.getElementById('mainSourceSelect')?.value || '';
   const reader = document.getElementById('reader');
   const controls = document.getElementById('controls');
 
-  // Exige que as duas versões sejam selecionadas antes de exibir
+  // Exige as duas seleções para montar o par superior/principal
   if (!topLang || !mainLang) {
     if (controls) controls.style.display = 'none';
     if (reader) {
@@ -130,7 +134,6 @@ async function handleSourceSelection() {
   }
 
   try {
-    // Carrega apenas as versões escolhidas (ou pega do cache se já foram carregadas)
     await Promise.all([
       ensureSourceLoaded(topLang),
       ensureSourceLoaded(mainLang)
@@ -142,7 +145,7 @@ async function handleSourceSelection() {
 
     processSelectedBibles(topLang, mainLang);
 
-    // Mantém o livro e capítulo atuais se o usuário apenas trocou as versões de lado
+    // Preserva o livro e o capítulo selecionados ao alternar as versões
     if (hadBooksBefore && prevBook) {
       const bookSelect = document.getElementById('bookSelect');
       if (bookSelect && Array.from(bookSelect.options).some(o => o.value === prevBook)) {
@@ -158,6 +161,7 @@ async function handleSourceSelection() {
   }
 }
 
+// Limpa marcações e ruídos de codificação do texto bíblico
 function cleanBibleText(raw) {
   if (!raw) return '';
 
@@ -175,6 +179,7 @@ function cleanBibleText(raw) {
     .trim();
 }
 
+// Cruza os versículos das versões superior e principal escolhidas
 function processSelectedBibles(topLang, mainLang) {
   const topRows = loadedSources[topLang] || [];
   const mainRows = loadedSources[mainLang] || [];
@@ -183,6 +188,7 @@ function processSelectedBibles(topLang, mainLang) {
   booksList = [];
   const bookSet = new Set();
 
+  // Percorre os versículos da versão principal e pareia com a versão superior
   mainRows.forEach((row, index) => {
     if (!row || row.length < 4) return;
 
@@ -228,6 +234,7 @@ function processSelectedBibles(topLang, mainLang) {
   if (controls) controls.style.display = 'flex';
 }
 
+// Preenche o seletor de livros
 function populateBooks() {
   const bookSelect = document.getElementById('bookSelect');
   if (!bookSelect) return;
@@ -239,6 +246,7 @@ function populateBooks() {
   populateChapters();
 }
 
+// Preenche o seletor de capítulos para o livro ativo
 function populateChapters(preferredChapter = '') {
   const selectedBook = document.getElementById('bookSelect')?.value || '';
   const chapters = new Set();
@@ -262,6 +270,7 @@ function populateChapters(preferredChapter = '') {
   renderChapter();
 }
 
+// Renderiza o capítulo selecionado no mesmo formato interlinear contínuo
 function renderChapter() {
   const book = document.getElementById('bookSelect')?.value || '';
   const chapter = document.getElementById('chapterSelect')?.value || '';
@@ -270,6 +279,7 @@ function renderChapter() {
   renderInterlinear(verses, `${book} ${chapter}`, false);
 }
 
+// Busca versículos contendo o termo digitado nas versões carregadas
 function searchVerses() {
   const term = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
 
@@ -282,6 +292,7 @@ function searchVerses() {
   renderInterlinear(results, `Resultados para "${term}"`, true);
 }
 
+// Renderiza os versículos em fluxo contínuo com formato padronizado para qualquer par de versões
 function renderInterlinear(verses, title, showFullRef) {
   const reader = document.getElementById('reader');
   if (!reader) return;
@@ -298,15 +309,14 @@ function renderInterlinear(verses, title, showFullRef) {
     <div class="interlinear-flow" data-mode="${escapeHtml(mode)}" data-pt-align="${escapeHtml(ptAlignMode)}">
   `;
 
+  // Mantém a mesma estrutura em todas as combinações de fonte superior e principal
   verses.forEach(v => {
     const refLabel = showFullRef ? `${v.book} ${v.chapter}:${v.verse}` : v.verse;
-    const topClass = v.topLang === 'pt' ? 'verse-pt-line lang-pt' : 'verse-en-line lang-en';
-    const mainClass = v.mainLang === 'pt' ? 'verse-pt-line lang-pt' : 'verse-en-line lang-en';
 
     html += `
       <span class="verse-unit">
-        <span class="${topClass}">${escapeHtml(v.topText)}</span>
-        <span class="verse-badge">${escapeHtml(refLabel)}</span><span class="${mainClass}">${escapeHtml(v.mainText)}</span>
+        <span class="verse-top-line">${escapeHtml(v.topText)}</span>
+        <span class="verse-badge">${escapeHtml(refLabel)}</span><span class="verse-main-line">${escapeHtml(v.mainText)}</span>
       </span>
     `;
   });
@@ -314,10 +324,12 @@ function renderInterlinear(verses, title, showFullRef) {
   html += `</div>`;
   reader.innerHTML = html;
 
-  requestAnimationFrame(alignPtToEnglishStart);
+  // Alinha o início da linha superior à primeira palavra da linha principal na tela
+  requestAnimationFrame(alignTopToMainStart);
 }
 
-function alignPtToEnglishStart() {
+// Posiciona o início da linha superior na primeira palavra da linha principal, respeitando a margem e o alinhamento
+function alignTopToMainStart() {
   const flow = document.querySelector('.interlinear-flow');
   if (!flow) return;
 
@@ -325,13 +337,15 @@ function alignPtToEnglishStart() {
   const units = flow.querySelectorAll('.verse-unit');
 
   units.forEach(unit => {
-    const ptEl = unit.querySelector('.lang-pt');
-    const mainEl = unit.querySelector('.verse-badge + span');
+    const topEl = unit.querySelector('.verse-top-line');
+    const mainEl = unit.querySelector('.verse-main-line');
 
-    if (!ptEl || !mainEl) return;
+    if (!topEl || !mainEl) return;
 
-    ptEl.style.marginLeft = '0px';
-    ptEl.style.maxWidth = '100%';
+    // Reseta deslocamento e largura antes de medir a posição real da primeira palavra principal
+    topEl.style.marginLeft = '0px';
+    topEl.style.maxWidth = '100%';
+    topEl.style.width = '';
 
     const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
@@ -344,6 +358,7 @@ function alignPtToEnglishStart() {
     const firstTextNode = walker.nextNode();
     let firstWordLeft = mainEl.getBoundingClientRect().left;
 
+    // Usa um Range para medir exatamente onde começa a primeira palavra da linha principal
     if (firstTextNode) {
       const text = firstTextNode.nodeValue;
       const match = text.match(/\S+/);
@@ -362,11 +377,21 @@ function alignPtToEnglishStart() {
     const maxAllowedOffset = Math.max(0, Math.floor(flowRect.width * 0.75));
     const safeOffset = Math.min(rawOffset, maxAllowedOffset);
 
-    ptEl.style.marginLeft = `${safeOffset}px`;
-    ptEl.style.maxWidth = `calc(100% - ${safeOffset}px)`;
+    topEl.style.marginLeft = `${safeOffset}px`;
+
+    // No modo justify, delimita a largura até o fim do bloco principal ou da área disponível
+    if (ptAlignMode === 'justify') {
+      const mainRect = mainEl.getBoundingClientRect();
+      const targetWidth = Math.max(80, Math.round(mainRect.right - firstWordLeft));
+      const availableWidth = Math.max(80, Math.round(flowRect.width - safeOffset));
+      topEl.style.width = `${Math.min(targetWidth, availableWidth)}px`;
+    } else {
+      topEl.style.maxWidth = `calc(100% - ${safeOffset}px)`;
+    }
   });
 }
 
+// Escapa caracteres especiais para evitar problemas de HTML na tela
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
