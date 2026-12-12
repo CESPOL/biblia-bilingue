@@ -37,21 +37,21 @@ const BOOK_NAMES = {
   "64": "3 João", "65": "Judas", "66": "Apocalipse"
 };
 
-// Conecta eventos da página, seletores de versão, modo, alinhamento e redimensionamento
+// Conecta eventos da página, seletores de versão, alinhamento e redimensionamento
 document.addEventListener('DOMContentLoaded', () => {
   const topSourceSelect = document.getElementById('topSourceSelect');
   const mainSourceSelect = document.getElementById('mainSourceSelect');
-  const modeSelect = document.getElementById('modeSelect');
   const alignButtons = document.querySelectorAll('.align-btn[data-pt-align]');
+  const searchInput = document.getElementById('searchInput');
 
   // Dispara carregamento quando a versão superior ou principal muda
   if (topSourceSelect) topSourceSelect.addEventListener('change', handleSourceSelection);
   if (mainSourceSelect) mainSourceSelect.addEventListener('change', handleSourceSelection);
 
-  // Re-renderiza o capítulo mantendo o mesmo formato ao trocar o modo de exibição
-  if (modeSelect) {
-    modeSelect.addEventListener('change', () => {
-      if (booksList.length) renderChapter();
+  // Permite buscar pressionando Enter no campo de pesquisa
+  if (searchInput) {
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') searchVerses();
     });
   }
 
@@ -65,7 +65,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!booksList.length) return;
 
-      const searchInput = document.getElementById('searchInput');
       if (searchInput && searchInput.value.trim()) {
         searchVerses();
       } else {
@@ -79,6 +78,70 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(alignTopToMainStart);
   });
 });
+
+// Retorna ao capítulo anterior; se for o primeiro capítulo, vai para o último do livro anterior;
+// se for o primeiro capítulo do primeiro livro, não faz nada.
+function goToPreviousChapter() {
+  const bookSelect = document.getElementById('bookSelect');
+  const chapterSelect = document.getElementById('chapterSelect');
+  if (!bookSelect || !chapterSelect || !booksList.length) return;
+
+  const currentBookIndex = bookSelect.selectedIndex;
+  const currentChapterIndex = chapterSelect.selectedIndex;
+
+  // Se não estiver no primeiro capítulo do livro atual, volta um capítulo
+  if (currentChapterIndex > 0) {
+    chapterSelect.selectedIndex = currentChapterIndex - 1;
+    renderChapter();
+    return;
+  }
+
+  // Se estiver no primeiro capítulo do primeiro livro, não sai do lugar
+  if (currentBookIndex <= 0) {
+    return;
+  }
+
+  // Vai para o livro anterior e seleciona o último capítulo dele
+  bookSelect.selectedIndex = currentBookIndex - 1;
+  const prevBook = bookSelect.value;
+  const prevChapters = Array.from(
+    new Set(
+      Object.values(mergedData)
+        .filter(item => item.book === prevBook)
+        .map(item => item.chapter)
+    )
+  );
+
+  const lastChapter = prevChapters[prevChapters.length - 1] || '';
+  populateChapters(lastChapter);
+}
+
+// Avança para o próximo capítulo; se for o último do livro, vai para o primeiro do próximo livro.
+function goToNextChapter() {
+  const bookSelect = document.getElementById('bookSelect');
+  const chapterSelect = document.getElementById('chapterSelect');
+  if (!bookSelect || !chapterSelect || !booksList.length) return;
+
+  const currentBookIndex = bookSelect.selectedIndex;
+  const currentChapterIndex = chapterSelect.selectedIndex;
+  const totalChapters = chapterSelect.options.length;
+
+  // Se houver próximo capítulo no livro atual, avança nele
+  if (currentChapterIndex < totalChapters - 1) {
+    chapterSelect.selectedIndex = currentChapterIndex + 1;
+    renderChapter();
+    return;
+  }
+
+  // Se estiver no último livro, não há próximo capítulo
+  if (currentBookIndex >= bookSelect.options.length - 1) {
+    return;
+  }
+
+  // Avança para o próximo livro e abre o primeiro capítulo
+  bookSelect.selectedIndex = currentBookIndex + 1;
+  populateChapters();
+}
 
 // Carrega uma versão específica apenas se ainda não estiver no cache em memória
 async function ensureSourceLoaded(langKey) {
@@ -119,10 +182,12 @@ async function handleSourceSelection() {
   const mainLang = document.getElementById('mainSourceSelect')?.value || '';
   const reader = document.getElementById('reader');
   const controls = document.getElementById('controls');
+  const chapterNav = document.getElementById('chapterNav');
 
   // Exige as duas seleções para montar o par superior/principal
   if (!topLang || !mainLang) {
     if (controls) controls.style.display = 'none';
+    if (chapterNav) chapterNav.style.display = 'none';
     if (reader) {
       reader.innerHTML = '<p class="empty-msg">Selecione as duas versões acima para exibir a Bíblia.</p>';
     }
@@ -155,6 +220,7 @@ async function handleSourceSelection() {
     }
   } catch (err) {
     if (controls) controls.style.display = 'none';
+    if (chapterNav) chapterNav.style.display = 'none';
     if (reader) {
       reader.innerHTML = `<p class="empty-msg">Erro ao carregar: ${escapeHtml(err.message)}</p>`;
     }
@@ -230,8 +296,9 @@ function processSelectedBibles(topLang, mainLang) {
 
   populateBooks();
 
-  const controls = document.getElementById('controls');
+  const controls = document.getElementById('controls');const chapterNav = document.getElementById('chapterNav');
   if (controls) controls.style.display = 'flex';
+  if (chapterNav) chapterNav.style.display = 'flex';
 }
 
 // Preenche o seletor de livros
@@ -302,11 +369,9 @@ function renderInterlinear(verses, title, showFullRef) {
     return;
   }
 
-  const mode = document.getElementById('modeSelect')?.value || 'chunks';
-
   let html = `
     <div class="chapter-heading">${escapeHtml(title)}</div>
-    <div class="interlinear-flow" data-mode="${escapeHtml(mode)}" data-pt-align="${escapeHtml(ptAlignMode)}">
+    <div class="interlinear-flow" data-pt-align="${escapeHtml(ptAlignMode)}">
   `;
 
   // Mantém a mesma estrutura em todas as combinações de fonte superior e principal

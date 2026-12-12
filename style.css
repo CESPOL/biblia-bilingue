@@ -269,6 +269,13 @@ button:hover {
   text-align-last: justify !important;
 }
 
+#searchInput {
+  flex: 0 0 auto;
+  width: 30ch;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 /* Estiliza mensagens de aviso ou ausência de resultados */
 .empty-msg {
   text-align: center;
@@ -276,6 +283,46 @@ button:hover {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 1rem;
   padding: 20px 0;
+}
+
+  /* Barra de setas para navegar entre capítulos e livros no início da leitura */
+.chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Botões de seta (anterior e próximo) */
+.chapter-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 36px;
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Centraliza as setas abaixo da barra de controles */
+.chapter-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  margin-bottom: 4px;
+}
+/* Mantém aparência firme mesmo no primeiro livro/capítulo */
+.chapter-nav-btn:hover {
+  opacity: 0.92;
 }
 
 /* Ajustes para telas pequenas até 640px */
@@ -289,4 +336,6 @@ button:hover {
   .verse-main-line {
     font-size: 1.1rem;
   }
+
 }
+

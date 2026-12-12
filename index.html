@@ -12,7 +12,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Define o título da aba no navegador -->
-  <title>Bíblia Interlinear — Coluna Única</title>
+  <title>Bíblia Bilíngue</title>
 
   <!-- Carrega a biblioteca PapaParse para ler arquivos CSV -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -72,65 +72,60 @@
         <!-- Seletor de capítulo -->
         <select id="chapterSelect" aria-label="Selecionar capítulo"></select>
 
-        <!-- Seletor de modo de divisão -->
-        <select id="modeSelect" aria-label="Modo de exibição">
-          <!-- Alinhamento por trechos -->
-          <option value="chunks">Alinhar por trechos (distribuído)</option>
-
-          <!-- Alinhamento palavra por palavra -->
-          <option value="words">Alinhar palavra por palavra</option>
-
-          <!-- Modo normal sem distribuição -->
-          <option value="normal">Normal (sem distribuição, fonte padrão)</option>
-        </select>
-
         <!-- Grupo dos 4 botões de alinhamento exclusivos para a linha superior -->
         <div class="align-group" role="group" aria-label="Alinhamento da linha superior">
-          <!-- Rótulo curto indicando que os botões afetam apenas o português -->
-          <span class="align-label">Topo:</span>
-
-          <!-- Grupo dos 4 botões de alinhamento exclusivos para a linha superior -->
-        <div class="align-group" role="group" aria-label="Alinhamento da linha superior">
-          <!-- Rótulo curto indicando que os botões afetam a linha superior -->
-          <span class="align-label">Topo:</span>
-
-          <!-- Botão 1: alinha a linha superior à esquerda -->
           <button type="button" class="align-btn active" data-pt-align="left" title="Alinhar linha superior à esquerda">
             <span class="align-icon icon-left" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
           </button>
 
-          <!-- Botão 2: centraliza a linha superior -->
           <button type="button" class="align-btn" data-pt-align="center" title="Centralizar linha superior">
             <span class="align-icon icon-center" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
           </button>
 
-          <!-- Botão 3: alinha a linha superior à direita -->
           <button type="button" class="align-btn" data-pt-align="right" title="Alinhar linha superior à direita">
             <span class="align-icon icon-right" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
           </button>
 
-          <!-- Botão 4: aplica a distribuição/justificação na linha superior -->
           <button type="button" class="align-btn" data-pt-align="justify" title="Distribuir / Justificar linha superior">
             <span class="align-icon icon-justify" aria-hidden="true">
               <span></span><span></span><span></span>
             </span>
           </button>
         </div>
-
+        <p></p>
         <!-- Campo de busca por palavra -->
-        <input type="text" id="searchInput" placeholder="Buscar palavra (PT ou EN)..." />
+        <input type="text" id="searchInput" placeholder="Buscar palavra" />
 
         <!-- Botão para executar a busca -->
         <button type="button" onclick="searchVerses()">Buscar</button>
-
+        <p></p>
       </div>
+
+      
+
     </header>
+    
+    <!-- Setas centralizadas abaixo dos controles, acima da leitura -->
+      <div class="chapter-nav" id="chapterNav" style="display: none;" aria-label="Navegação de capítulos">
+        <button type="button" class="chapter-nav-btn" onclick="goToPreviousChapter()" title="Capítulo anterior" aria-label="Capítulo anterior">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <button type="button" class="chapter-nav-btn" onclick="goToNextChapter()" title="Próximo capítulo" aria-label="Próximo capítulo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+      <p></p>
 
     <!-- Área principal de leitura -->
     <main class="reader-box" id="reader">
