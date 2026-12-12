@@ -1,0 +1,143 @@
+<!-- Declara o documento como HTML5 padrão -->
+<!DOCTYPE html>
+<!-- Define o idioma principal da página como português do Brasil -->
+<html lang="pt-BR">
+
+<!-- Cabeçalho técnico da página -->
+<head>
+  <!-- Garante suporte a acentos e caracteres UTF-8 -->
+  <meta charset="UTF-8" />
+
+  <!-- Ajusta o layout para telas de diferentes tamanhos -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Define o título da aba no navegador -->
+  <title>Bíblia Interlinear — Coluna Única</title>
+
+  <!-- Carrega a biblioteca PapaParse para ler arquivos CSV -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <!-- Liga a folha de estilos style.css -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<!-- Corpo visível da aplicação -->
+<body>
+
+  <!-- Contêiner centralizado com largura máxima -->
+  <div class="container">
+
+    <!-- Cartão superior com envio de CSVs e controles -->
+    <header>
+      <!-- Título principal -->
+      <h1>Bíblia Interlinear — Coluna Única</h1>
+
+      <!-- Grade com os dois campos de upload de CSV -->
+      <div class="upload-grid">
+
+        <!-- Upload do CSV em português -->
+        <div class="file-box">
+          <!-- Rótulo do arquivo em português -->
+          <label for="csvPt"><strong>1. CSV em Português:</strong></label><br />
+
+          <!-- Input de arquivo CSV em português -->
+          <input type="file" id="csvPt" accept=".csv" />
+        </div>
+
+        <!-- Upload do CSV em inglês -->
+        <div class="file-box">
+          <!-- Rótulo do arquivo em inglês -->
+          <label for="csvEn"><strong>2. CSV em Inglês:</strong></label><br />
+
+          <!-- Input de arquivo CSV em inglês -->
+          <input type="file" id="csvEn" accept=".csv" />
+        </div>
+
+      </div>
+
+      <!-- Barra de controles exibida após carregar os dois CSVs -->
+      <div class="controls" id="controls" style="display: none;">
+
+        <!-- Seletor de livro -->
+        <select id="bookSelect" aria-label="Selecionar livro"></select>
+
+        <!-- Seletor de capítulo -->
+        <select id="chapterSelect" aria-label="Selecionar capítulo"></select>
+
+        <!-- Seletor de modo de divisão -->
+        <select id="modeSelect" aria-label="Modo de exibição">
+          <!-- Alinhamento por trechos -->
+          <option value="chunks">Alinhar por trechos (distribuído)</option>
+
+          <!-- Alinhamento palavra por palavra -->
+          <option value="words">Alinhar palavra por palavra</option>
+
+          <!-- Modo normal sem distribuição -->
+          <option value="normal">Normal (sem distribuição, fonte padrão)</option>
+        </select>
+
+        <!-- Seletor da ordem entre português e inglês -->
+        <select id="orderSelect" aria-label="Ordem dos idiomas">
+          <!-- Português em cima e inglês embaixo -->
+          <option value="pt-top-en-bottom">PT em cima / EN embaixo</option>
+
+          <!-- Inglês em cima e português embaixo -->
+          <option value="en-top-pt-bottom">EN em cima / PT embaixo</option>
+        </select>
+
+        <!-- Grupo dos 4 botões de alinhamento exclusivos para a linha em Português -->
+        <div class="align-group" role="group" aria-label="Alinhamento do texto em Português">
+          <!-- Rótulo curto indicando que os botões afetam apenas o português -->
+          <span class="align-label">PT:</span>
+
+          <!-- Botão 1: alinha o português à esquerda -->
+          <button type="button" class="align-btn active" data-pt-align="left" title="Alinhar Português à esquerda">
+            <span class="align-icon icon-left" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+
+          <!-- Botão 2: centraliza o português -->
+          <button type="button" class="align-btn" data-pt-align="center" title="Centralizar Português">
+            <span class="align-icon icon-center" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+
+          <!-- Botão 3: alinha o português à direita -->
+          <button type="button" class="align-btn" data-pt-align="right" title="Alinhar Português à direita">
+            <span class="align-icon icon-right" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+
+          <!-- Botão 4: aplica a distribuição/justificação atual na linha em português -->
+          <button type="button" class="align-btn" data-pt-align="justify" title="Distribuir / Justificar Português">
+            <span class="align-icon icon-justify" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Campo de busca por palavra -->
+        <input type="text" id="searchInput" placeholder="Buscar palavra (PT ou EN)..." />
+
+        <!-- Botão para executar a busca -->
+        <button type="button" onclick="searchVerses()">Buscar</button>
+
+      </div>
+    </header>
+
+    <!-- Área principal de leitura -->
+    <main class="reader-box" id="reader">
+      <!-- Mensagem inicial antes do carregamento dos CSVs -->
+      <p class="empty-msg">Carregue os dois arquivos .csv para exibir o texto no formato interlinear.</p>
+    </main>
+
+  </div>
+
+  <!-- Carrega o script principal app.js -->
+  <script src="app.js"></script>
+
+</body>
+</html>

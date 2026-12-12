@@ -1,0 +1,300 @@
+/* Define as variáveis de cores globais da aplicação */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --text: #111827;
+  --gloss: #2c4c7e;
+  --verse-num: #c0262d;
+  --primary: #1e3a5f;
+  --border: #e5e7eb;
+}
+
+/* Configura fonte padrão, fundo, cor de texto e margens externas da página */
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 20px;
+}
+
+/* Centraliza o contêiner principal e limita a largura máxima de leitura */
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* Estiliza os cartões do cabeçalho e da área de leitura */
+header,
+.reader-box {
+  background: var(--card);
+  padding: 22px 26px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Formata o título principal do leitor */
+h1 {
+  margin: 0 0 14px 0;
+  font-size: 1.4rem;
+  color: var(--primary);
+}
+
+/* Organiza os dois campos de envio de CSV em duas colunas */
+.upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+/* Estiliza cada caixa individual de seleção de arquivo CSV */
+.file-box {
+  border: 1px dashed #cbd5e1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.9rem;
+}
+
+/* Organiza os controles de livro, capítulo, modo, ordem, alinhamento e busca */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+/* Padroniza bordas, cantos e preenchimento de selects, inputs e botões */
+select,
+input[type="text"],
+button {
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+/* Permite que o campo de busca ocupe o espaço restante da barra */
+input[type="text"] {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* Estiliza botões principais (como o botão Buscar) */
+button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+/* Aplica leve escurecimento ao passar o mouse sobre o botão */
+button:hover {
+  opacity: 0.92;
+}
+
+/* Agrupa o rótulo PT: e os 4 botões de alinhamento do Português */
+.align-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+}
+
+/* Estiliza o rótulo PT: ao lado dos botões de alinhamento */
+.align-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+  padding: 0 4px;
+  user-select: none;
+}
+
+/* Estiliza cada um dos 4 botões de alinhamento */
+.align-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: 6px;
+}
+
+/* Destaca visualmente o botão de alinhamento ativo */
+.align-btn.active {
+  background: #e2e8f0;
+  box-shadow: inset 0 0 0 1px #94a3b8;
+}
+
+/* Define a caixa do ícone de linhas horizontais dentro de cada botão */
+.align-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  width: 16px;
+}
+
+/* Estiliza cada barrinha horizontal que compõe o ícone */
+.align-icon span {
+  display: block;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+/* Define o tamanho das linhas no ícone de alinhar à esquerda */
+.icon-left span:nth-child(1) { width: 100%; align-self: flex-start; }
+.icon-left span:nth-child(2) { width: 65%;  align-self: flex-start; }
+.icon-left span:nth-child(3) { width: 100%; align-self: flex-start; }
+
+/* Define o tamanho das linhas no ícone de centralizar */
+.icon-center span:nth-child(1) { width: 100%; align-self: center; }
+.icon-center span:nth-child(2) { width: 65%;  align-self: center; }
+.icon-center span:nth-child(3) { width: 100%; align-self: center; }
+
+/* Define o tamanho das linhas no ícone de alinhar à direita */
+.icon-right span:nth-child(1) { width: 100%; align-self: flex-end; }
+.icon-right span:nth-child(2) { width: 65%;  align-self: flex-end; }
+.icon-right span:nth-child(3) { width: 100%; align-self: flex-end; }
+
+/* Define o tamanho das linhas no ícone de justificar/distribuir */
+.icon-justify span { width: 100%; }
+
+/* Configura a tipografia e espaçamento da área principal de leitura */
+.reader-box {
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.35;
+  font-size: 1.25rem;
+}
+
+/* Estiliza o título do capítulo ou do resultado da busca */
+.chapter-heading {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0 0 18px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Mantém os versículos em fluxo contínuo sem saltar linha a cada versículo */
+.interlinear-flow {
+  display: block;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Estiliza o número do versículo integrado no fluxo contínuo */
+.verse-badge {
+  display: inline;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--verse-num);
+  margin-right: 6px;
+  user-select: none;
+}
+
+/* Ancora cada unidade do versículo ao ponto onde começa na linha e permite quebra natural */
+.verse-unit {
+  display: inline;
+  max-width: 100%;
+}
+
+/* Posiciona o português em cima, começando no ponto do versículo e indo até o limite da largura */
+.verse-pt-line {
+  display: block;
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--gloss);
+  line-height: 1.35;
+  margin-top: 8px;
+  margin-bottom: 2px;
+  max-width: 100%;
+  white-space: normal !important;
+  word-spacing: normal !important;
+  letter-spacing: normal !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Mantém o texto em inglês em baixo em fluxo contínuo dentro da margem */
+.verse-en-line {
+  display: inline;
+  font-weight: 700;
+  font-size: 1.22rem;
+  color: var(--text);
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Alinha o texto em Português à esquerda sem esticar palavras */
+.interlinear-flow[data-pt-align="left"] .lang-pt {
+  text-align: left !important;
+  word-spacing: normal !important;
+  letter-spacing: normal !important;
+}
+
+/* Centraliza o texto em Português sem esticar palavras */
+.interlinear-flow[data-pt-align="center"] .lang-pt {
+  text-align: center !important;
+  word-spacing: normal !important;
+  letter-spacing: normal !important;
+}
+
+/* Alinha o texto em Português à direita sem esticar palavras */
+.interlinear-flow[data-pt-align="right"] .lang-pt {
+  text-align: right !important;
+  word-spacing: normal !important;
+  letter-spacing: normal !important;
+}
+
+/* Justifica/distribui o texto em Português quando o modo justify está ativo */
+.interlinear-flow[data-pt-align="justify"] .lang-pt {
+  text-align: justify !important;
+}
+
+/* Alinha o texto em Português à esquerda sem esticar palavras */
+.interlinear-flow[data-pt-align="left"] .lang-pt {
+  text-align: left !important;
+  word-spacing: normal !important;
+  letter-spacing: normal !important;
+}
+
+/* Estiliza mensagens de aviso ou ausência de resultados */
+.empty-msg {
+  text-align: center;
+  color: #6b7280;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  padding: 20px 0;
+}
+
+/* Ajustes para telas pequenas até 640px */
+@media (max-width: 640px) {
+  /* Coloca os campos de upload em uma coluna no celular */
+  .upload-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Reduz ligeiramente o tamanho da fonte principal no celular */
+  .verse-en-line {
+    font-size: 1.1rem;
+  }
+}
