@@ -236,10 +236,12 @@ async function handleSourceSelection() {
   const reader = document.getElementById('reader');
   const controls = document.getElementById('controls');
   const chapterNav = document.getElementById('chapterNav');
+  const chapterNavBottom = document.getElementById('chapterNavBottom');
 
   if (!topLang || !mainLang) {
     if (controls) controls.style.display = 'none';
     if (chapterNav) chapterNav.style.display = 'none';
+    if (chapterNavBottom) chapterNavBottom.style.display = 'none';
     if (reader) {
       reader.innerHTML = '<p class="empty-msg">Selecione as duas versões acima para exibir a Bíblia.</p>';
     }
@@ -272,6 +274,7 @@ async function handleSourceSelection() {
   } catch (err) {
     if (controls) controls.style.display = 'none';
     if (chapterNav) chapterNav.style.display = 'none';
+    if (chapterNavBottom) chapterNavBottom.style.display = 'none';
     if (reader) {
       reader.innerHTML = `<p class="empty-msg">Erro ao carregar: ${escapeHtml(err.message)}</p>`;
     }
@@ -348,8 +351,10 @@ function processSelectedBibles(topLang, mainLang) {
 
   const controls = document.getElementById('controls');
   const chapterNav = document.getElementById('chapterNav');
+  const chapterNavBottom = document.getElementById('chapterNavBottom');
   if (controls) controls.style.display = 'flex';
   if (chapterNav) chapterNav.style.display = 'flex';
+  if (chapterNavBottom) chapterNavBottom.style.display = 'flex';
 }
 
 // Preenche o seletor de livros
@@ -414,11 +419,12 @@ function searchVerses() {
 function renderInterlinear(verses, title, showFullRef) {
   const reader = document.getElementById('reader');
   const chapterNav = document.getElementById('chapterNav');
+  const chapterNavBottom = document.getElementById('chapterNavBottom');
   if (!reader) return;
 
-  if (chapterNav && booksList.length) {
-    chapterNav.style.display = showFullRef ? 'none' : 'flex';
-  }
+  const navDisplay = showFullRef ? 'none' : 'flex';
+  if (chapterNav && booksList.length) chapterNav.style.display = navDisplay;
+  if (chapterNavBottom && booksList.length) chapterNavBottom.style.display = navDisplay;
 
   if (!verses.length) {
     reader.innerHTML = '<p class="empty-msg">Nenhum versículo encontrado.</p>';

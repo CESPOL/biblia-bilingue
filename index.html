@@ -166,6 +166,8 @@
           </svg>
         </button>
       </div>
+      
+      <!-- aumento de espacamento-->
       <p></p>
 
     <!-- Área principal de leitura -->
@@ -173,8 +175,21 @@
       <!-- Mensagem inicial antes de selecionar as versões -->
       <p class="empty-msg">Selecione as versões acima para carregar e exibir a Bíblia.</p>
     </main>
+               
+    <!-- Setas centralizadas após o texto bíblico -->
+    <div class="chapter-nav" id="chapterNavBottom" style="display: none;" aria-label="Navegação inferior de capítulos">
+      <button type="button" class="chapter-nav-btn" onclick="goToPreviousChapter()" title="Capítulo anterior" aria-label="Capítulo anterior">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
 
-  </div>
+      <button type="button" class="chapter-nav-btn" onclick="goToNextChapter()" title="Próximo capítulo" aria-label="Próximo capítulo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
 
   <!-- Carrega o script principal app.js -->
   <script src="app.js"></script>
