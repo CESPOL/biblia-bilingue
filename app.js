@@ -19,6 +19,9 @@ let booksList = [];
 // Armazena o alinhamento atual da linha superior ('left', 'center', 'right' ou 'justify')
 let ptAlignMode = 'left';
 
+// Armazena o alinhamento atual da linha principal ('left', 'center', 'right' ou 'justify')
+let mainAlignMode = 'left';
+
 // Mapeia números de livros (1 a 66) para nomes em português
 const BOOK_NAMES = {
   "1": "Gênesis", "2": "Êxodo", "3": "Levítico", "4": "Números", "5": "Deuteronômio",
@@ -37,11 +40,12 @@ const BOOK_NAMES = {
   "64": "3 João", "65": "Judas", "66": "Apocalipse"
 };
 
-// Conecta eventos da página, seletores de versão, alinhamento e redimensionamento
+// Conecta eventos da página, seletores de versão, alinhamentos e redimensionamento
 document.addEventListener('DOMContentLoaded', () => {
   const topSourceSelect = document.getElementById('topSourceSelect');
   const mainSourceSelect = document.getElementById('mainSourceSelect');
-  const alignButtons = document.querySelectorAll('.align-btn[data-pt-align]');
+  const topAlignButtons = document.querySelectorAll('.align-btn[data-pt-align]');
+  const mainAlignButtons = document.querySelectorAll('.align-btn[data-main-align]');
   const searchInput = document.getElementById('searchInput');
 
   // Dispara carregamento quando a versão superior ou principal muda
@@ -55,12 +59,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Configura os 4 botões de alinhamento da linha superior
-  alignButtons.forEach(btn => {
+  // Configura os 4 botões de alinhamento da linha superior (texto menor)
+  topAlignButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       ptAlignMode = btn.getAttribute('data-pt-align') || 'left';
 
-      alignButtons.forEach(b => b.classList.remove('active'));
+      topAlignButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      if (!booksList.length) return;
+
+      if (searchInput && searchInput.value.trim()) {
+        searchVerses();
+      } else {
+        renderChapter();
+      }
+    });
+  });
+
+  // Configura os 4 botões de alinhamento da linha principal (texto maior)
+  mainAlignButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      mainAlignMode = btn.getAttribute('data-main-align') || 'left';
+
+      mainAlignButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
 
       if (!booksList.length) return;
@@ -89,19 +111,16 @@ function goToPreviousChapter() {
   const currentBookIndex = bookSelect.selectedIndex;
   const currentChapterIndex = chapterSelect.selectedIndex;
 
-  // Se não estiver no primeiro capítulo do livro atual, volta um capítulo
   if (currentChapterIndex > 0) {
     chapterSelect.selectedIndex = currentChapterIndex - 1;
     renderChapter();
     return;
   }
 
-  // Se estiver no primeiro capítulo do primeiro livro, não sai do lugar
   if (currentBookIndex <= 0) {
     return;
   }
 
-  // Vai para o livro anterior e seleciona o último capítulo dele
   bookSelect.selectedIndex = currentBookIndex - 1;
   const prevBook = bookSelect.value;
   const prevChapters = Array.from(
@@ -126,19 +145,16 @@ function goToNextChapter() {
   const currentChapterIndex = chapterSelect.selectedIndex;
   const totalChapters = chapterSelect.options.length;
 
-  // Se houver próximo capítulo no livro atual, avança nele
   if (currentChapterIndex < totalChapters - 1) {
     chapterSelect.selectedIndex = currentChapterIndex + 1;
     renderChapter();
     return;
   }
 
-  // Se estiver no último livro, não há próximo capítulo
   if (currentBookIndex >= bookSelect.options.length - 1) {
     return;
   }
 
-  // Avança para o próximo livro e abre o primeiro capítulo
   bookSelect.selectedIndex = currentBookIndex + 1;
   populateChapters();
 }
@@ -184,7 +200,6 @@ async function handleSourceSelection() {
   const controls = document.getElementById('controls');
   const chapterNav = document.getElementById('chapterNav');
 
-  // Exige as duas seleções para montar o par superior/principal
   if (!topLang || !mainLang) {
     if (controls) controls.style.display = 'none';
     if (chapterNav) chapterNav.style.display = 'none';
@@ -210,7 +225,6 @@ async function handleSourceSelection() {
 
     processSelectedBibles(topLang, mainLang);
 
-    // Preserva o livro e o capítulo selecionados ao alternar as versões
     if (hadBooksBefore && prevBook) {
       const bookSelect = document.getElementById('bookSelect');
       if (bookSelect && Array.from(bookSelect.options).some(o => o.value === prevBook)) {
@@ -254,7 +268,6 @@ function processSelectedBibles(topLang, mainLang) {
   booksList = [];
   const bookSet = new Set();
 
-  // Percorre os versículos da versão principal e pareia com a versão superior
   mainRows.forEach((row, index) => {
     if (!row || row.length < 4) return;
 
@@ -296,7 +309,8 @@ function processSelectedBibles(topLang, mainLang) {
 
   populateBooks();
 
-  const controls = document.getElementById('controls');const chapterNav = document.getElementById('chapterNav');
+  const controls = document.getElementById('controls');
+  const chapterNav = document.getElementById('chapterNav');
   if (controls) controls.style.display = 'flex';
   if (chapterNav) chapterNav.style.display = 'flex';
 }
@@ -337,7 +351,7 @@ function populateChapters(preferredChapter = '') {
   renderChapter();
 }
 
-// Renderiza o capítulo selecionado no mesmo formato interlinear contínuo
+// Renderiza o capítulo selecionado
 function renderChapter() {
   const book = document.getElementById('bookSelect')?.value || '';
   const chapter = document.getElementById('chapterSelect')?.value || '';
@@ -359,10 +373,15 @@ function searchVerses() {
   renderInterlinear(results, `Resultados para "${term}"`, true);
 }
 
-// Renderiza os versículos em fluxo contínuo com formato padronizado para qualquer par de versões
+// Renderiza os versículos com controles de alinhamento independentes
 function renderInterlinear(verses, title, showFullRef) {
   const reader = document.getElementById('reader');
+  const chapterNav = document.getElementById('chapterNav');
   if (!reader) return;
+
+  if (chapterNav && booksList.length) {
+    chapterNav.style.display = showFullRef ? 'none' : 'flex';
+  }
 
   if (!verses.length) {
     reader.innerHTML = '<p class="empty-msg">Nenhum versículo encontrado.</p>';
@@ -371,10 +390,9 @@ function renderInterlinear(verses, title, showFullRef) {
 
   let html = `
     <div class="chapter-heading">${escapeHtml(title)}</div>
-    <div class="interlinear-flow" data-pt-align="${escapeHtml(ptAlignMode)}">
+    <div class="interlinear-flow" data-pt-align="${escapeHtml(ptAlignMode)}" data-main-align="${escapeHtml(mainAlignMode)}">
   `;
 
-  // Mantém a mesma estrutura em todas as combinações de fonte superior e principal
   verses.forEach(v => {
     const refLabel = showFullRef ? `${v.book} ${v.chapter}:${v.verse}` : v.verse;
 
@@ -389,11 +407,10 @@ function renderInterlinear(verses, title, showFullRef) {
   html += `</div>`;
   reader.innerHTML = html;
 
-  // Alinha o início da linha superior à primeira palavra da linha principal na tela
   requestAnimationFrame(alignTopToMainStart);
 }
 
-// Posiciona o início da linha superior na primeira palavra da linha principal, respeitando a margem e o alinhamento
+// Posiciona a linha superior de forma independente do alinhamento do texto principal
 function alignTopToMainStart() {
   const flow = document.querySelector('.interlinear-flow');
   if (!flow) return;
@@ -404,54 +421,44 @@ function alignTopToMainStart() {
   units.forEach(unit => {
     const topEl = unit.querySelector('.verse-top-line');
     const mainEl = unit.querySelector('.verse-main-line');
-
     if (!topEl || !mainEl) return;
 
-    // Reseta deslocamento e largura antes de medir a posição real da primeira palavra principal
     topEl.style.marginLeft = '0px';
+    topEl.style.width = '100%';
     topEl.style.maxWidth = '100%';
-    topEl.style.width = '';
 
-    const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        return node.nodeValue && node.nodeValue.trim().length > 0
-          ? NodeFilter.FILTER_ACCEPT
-          : NodeFilter.FILTER_REJECT;
-      }
-    });
+    if (ptAlignMode === 'left' && mainAlignMode === 'left') {
+      const walker = document.createTreeWalker(mainEl, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          return node.nodeValue && node.nodeValue.trim().length > 0
+            ? NodeFilter.FILTER_ACCEPT
+            : NodeFilter.FILTER_REJECT;
+        }
+      });
 
-    const firstTextNode = walker.nextNode();
-    let firstWordLeft = mainEl.getBoundingClientRect().left;
+      const firstTextNode = walker.nextNode();
+      let firstWordLeft = mainEl.getBoundingClientRect().left;
 
-    // Usa um Range para medir exatamente onde começa a primeira palavra da linha principal
-    if (firstTextNode) {
-      const text = firstTextNode.nodeValue;
-      const match = text.match(/\S+/);
-      if (match && typeof match.index === 'number') {
-        const range = document.createRange();
-        range.setStart(firstTextNode, match.index);
-        range.setEnd(firstTextNode, match.index + match[0].length);
-        const rect = range.getBoundingClientRect();
-        if (rect && rect.width > 0) {
-          firstWordLeft = rect.left;
+      if (firstTextNode) {
+        const text = firstTextNode.nodeValue;
+        const match = text.match(/\S+/);
+        if (match && typeof match.index === 'number') {
+          const range = document.createRange();
+          range.setStart(firstTextNode, match.index);
+          range.setEnd(firstTextNode, match.index + match[0].length);
+          const rect = range.getBoundingClientRect();
+          if (rect && rect.width > 0) {
+            firstWordLeft = rect.left;
+          }
         }
       }
-    }
 
-    const rawOffset = Math.max(0, Math.round(firstWordLeft - flowRect.left));
-    const maxAllowedOffset = Math.max(0, Math.floor(flowRect.width * 0.75));
-    const safeOffset = Math.min(rawOffset, maxAllowedOffset);
+      const rawOffset = Math.max(0, Math.round(firstWordLeft - flowRect.left));
+      const maxAllowedOffset = Math.max(0, Math.floor(flowRect.width * 0.75));
+      const safeOffset = Math.min(rawOffset, maxAllowedOffset);
 
-    topEl.style.marginLeft = `${safeOffset}px`;
-
-    // No modo justify, delimita a largura até o fim do bloco principal ou da área disponível
-    if (ptAlignMode === 'justify') {
-      const mainRect = mainEl.getBoundingClientRect();
-      const targetWidth = Math.max(80, Math.round(mainRect.right - firstWordLeft));
-      const availableWidth = Math.max(80, Math.round(flowRect.width - safeOffset));
-      topEl.style.width = `${Math.min(targetWidth, availableWidth)}px`;
-    } else {
-      topEl.style.maxWidth = `calc(100% - ${safeOffset}px)`;
+      topEl.style.marginLeft = `${safeOffset}px`;
+      topEl.style.width = `calc(100% - ${safeOffset}px)`;
     }
   });
 }

@@ -59,14 +59,23 @@ h1 {
   font-size: 0.9rem;
 }
 
-/* Organiza os controles de livro, capítulo, modo, alinhamento e busca */
+/* Organiza os controles em linhas verticais bem definidas */
 .controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 10px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
+  align-items: flex-start;
+}
+
+/* Cada linha interna agrupa seus próprios controles */
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   align-items: center;
+  width: 100%;
 }
 
 /* Padroniza bordas, cantos e preenchimento de selects, inputs e botões */
@@ -79,10 +88,12 @@ button {
   font-size: 0.95rem;
 }
 
-/* Permite que o campo de busca ocupe o espaço restante da barra */
-input[type="text"] {
-  flex: 1;
-  min-width: 180px;
+/* Limita a largura da caixa de busca */
+#searchInput {
+  flex: 0 0 auto;
+  width: 24ch;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* Estiliza botões principais (como o botão Buscar) */
@@ -93,12 +104,11 @@ button {
   cursor: pointer;
 }
 
-/* Aplica leve escurecimento ao passar o mouse sobre o botão */
 button:hover {
   opacity: 0.92;
 }
 
-/* Agrupa o rótulo e os 4 botões de alinhamento da linha superior */
+/* Agrupa cada conjunto de 4 botões de alinhamento */
 .align-group {
   display: inline-flex;
   align-items: center;
@@ -107,15 +117,6 @@ button:hover {
   padding: 4px;
   border-radius: 8px;
   border: 1px solid #cbd5e1;
-}
-
-/* Estiliza o rótulo ao lado dos botões de alinhamento */
-.align-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--primary);
-  padding: 0 4px;
-  user-select: none;
 }
 
 /* Estiliza cada um dos 4 botões de alinhamento */
@@ -146,7 +147,6 @@ button:hover {
   width: 16px;
 }
 
-/* Estiliza cada barrinha horizontal que compõe o ícone */
 .align-icon span {
   display: block;
   height: 2px;
@@ -154,144 +154,33 @@ button:hover {
   border-radius: 2px;
 }
 
-/* Define o tamanho das linhas no ícone de alinhar à esquerda */
+/* Ícone alinhar à esquerda */
 .icon-left span:nth-child(1) { width: 100%; align-self: flex-start; }
 .icon-left span:nth-child(2) { width: 65%;  align-self: flex-start; }
 .icon-left span:nth-child(3) { width: 100%; align-self: flex-start; }
 
-/* Define o tamanho das linhas no ícone de centralizar */
+/* Ícone centralizar */
 .icon-center span:nth-child(1) { width: 100%; align-self: center; }
 .icon-center span:nth-child(2) { width: 65%;  align-self: center; }
 .icon-center span:nth-child(3) { width: 100%; align-self: center; }
 
-/* Define o tamanho das linhas no ícone de alinhar à direita */
+/* Ícone alinhar à direita */
 .icon-right span:nth-child(1) { width: 100%; align-self: flex-end; }
 .icon-right span:nth-child(2) { width: 65%;  align-self: flex-end; }
 .icon-right span:nth-child(3) { width: 100%; align-self: flex-end; }
 
-/* Define o tamanho das linhas no ícone de justificar/distribuir */
+/* Ícone justificar */
 .icon-justify span { width: 100%; }
 
-/* Configura a tipografia e espaçamento da área principal de leitura */
-.reader-box {
-  font-family: Georgia, "Times New Roman", serif;
-  line-height: 1.35;
-  font-size: 1.25rem;
-}
-
-/* Estiliza o título do capítulo ou do resultado da busca */
-.chapter-heading {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--primary);
-  margin: 0 0 18px 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-/* Mantém os versículos em fluxo contínuo sem saltar linha a cada versículo */
-.interlinear-flow {
-  display: block;
-  line-height: 1.4;
-  max-width: 100%;
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-}
-
-/* Estiliza o número do versículo integrado no fluxo contínuo */
-.verse-badge {
-  display: inline;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--verse-num);
-  margin-right: 6px;
-  user-select: none;
-}
-
-/* Ancora cada unidade do versículo ao ponto onde começa na linha e permite quebra natural */
-.verse-unit {
-  display: inline;
-  max-width: 100%;
-}
-
-/* Padroniza a linha superior (independente da versão escolhida) acima da linha principal */
-.verse-top-line {
-  display: block;
-  font-style: italic;
-  font-size: 0.82rem;
-  color: var(--gloss);
-  line-height: 1.35;
-  margin-top: 8px;
-  margin-bottom: 2px;
-  max-width: 100%;
-  white-space: normal !important;
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-}
-
-/* Padroniza a linha principal (independente da versão escolhida) em fluxo contínuo */
-.verse-main-line {
-  display: inline;
-  font-weight: 700;
-  font-size: 1.22rem;
-  color: var(--text);
-  white-space: normal !important;
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-}
-
-/* Alinha a linha superior à esquerda sem esticar palavras */
-.interlinear-flow[data-pt-align="left"] .verse-top-line {
-  text-align: left !important;
-  word-spacing: normal !important;
-  letter-spacing: normal !important;
-}
-
-/* Centraliza a linha superior sem esticar palavras */
-.interlinear-flow[data-pt-align="center"] .verse-top-line {
-  text-align: center !important;
-  word-spacing: normal !important;
-  letter-spacing: normal !important;
-}
-
-/* Alinha a linha superior à direita sem esticar palavras */
-.interlinear-flow[data-pt-align="right"] .verse-top-line {
-  text-align: right !important;
-  word-spacing: normal !important;
-  letter-spacing: normal !important;
-}
-
-/* Justifica a linha superior até o limite definido */
-.interlinear-flow[data-pt-align="justify"] .verse-top-line {
-  text-align: justify !important;
-  text-align-last: justify !important;
-}
-
-#searchInput {
-  flex: 0 0 auto;
-  width: 30ch;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-/* Estiliza mensagens de aviso ou ausência de resultados */
-.empty-msg {
-  text-align: center;
-  color: #6b7280;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;
-  padding: 20px 0;
-}
-
-  /* Barra de setas para navegar entre capítulos e livros no início da leitura */
+/* Centraliza as setas fora das caixas, entre cabeçalho e leitura */
 .chapter-nav {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 14px;
+  width: 100%;
+  margin-top: -4px;
+  margin-bottom: 18px;
 }
 
 /* Botões de seta (anterior e próximo) */
@@ -311,31 +200,146 @@ button:hover {
   cursor: pointer;
 }
 
-/* Centraliza as setas abaixo da barra de controles */
-.chapter-nav {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  margin-top: 14px;
-  margin-bottom: 4px;
-}
-/* Mantém aparência firme mesmo no primeiro livro/capítulo */
 .chapter-nav-btn:hover {
   opacity: 0.92;
 }
 
+/* Configura a tipografia e espaçamento da área principal de leitura */
+.reader-box {
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.35;
+  font-size: 1.25rem;
+}
+
+/* Estiliza o título do capítulo ou do resultado da busca */
+.chapter-heading {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0 0 18px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Mantém os versículos em fluxo contínuo */
+.interlinear-flow {
+  display: block;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Estiliza o número do versículo */
+.verse-badge {
+  display: inline;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--verse-num);
+  margin-right: 6px;
+  user-select: none;
+}
+
+/* Unidade de cada versículo */
+.verse-unit {
+  display: inline;
+  max-width: 100%;
+}
+
+/* Linha superior (texto menor), independente do alinhamento do texto principal */
+.verse-top-line {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font-style: italic;
+  font-size: 0.82rem;
+  color: var(--gloss);
+  line-height: 1.35;
+  margin-top: 8px;
+  margin-bottom: 2px;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Linha principal (texto maior) */
+.verse-main-line {
+  display: inline;
+  font-weight: 700;
+  font-size: 1.22rem;
+  color: var(--text);
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* ==========================================================================
+   ALINHAMENTO EXCLUSIVO DA LINHA SUPERIOR (TEXTO MENOR)
+   ========================================================================== */
+.interlinear-flow[data-pt-align="left"] .verse-top-line {
+  text-align: left !important;
+}
+
+.interlinear-flow[data-pt-align="center"] .verse-top-line {
+  text-align: center !important;
+}
+
+.interlinear-flow[data-pt-align="right"] .verse-top-line {
+  text-align: right !important;
+}
+
+.interlinear-flow[data-pt-align="justify"] .verse-top-line {
+  text-align: justify !important;
+  text-align-last: justify !important;
+}
+
+/* ==========================================================================
+   ALINHAMENTO EXCLUSIVO DA LINHA PRINCIPAL (TEXTO MAIOR)
+   ========================================================================== */
+.interlinear-flow[data-main-align="left"] .verse-unit,
+.interlinear-flow[data-main-align="left"] .verse-main-line {
+  display: inline;
+  text-align: left;
+}
+
+.interlinear-flow[data-main-align="center"] .verse-unit,
+.interlinear-flow[data-main-align="right"] .verse-unit,
+.interlinear-flow[data-main-align="justify"] .verse-unit {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.interlinear-flow[data-main-align="center"] .verse-unit {
+  text-align: center;
+}
+
+.interlinear-flow[data-main-align="right"] .verse-unit {
+  text-align: right;
+}
+
+.interlinear-flow[data-main-align="justify"] .verse-unit {
+  text-align: justify;
+  text-align-last: left;
+}
+
+/* Estiliza mensagens de aviso ou ausência de resultados */
+.empty-msg {
+  text-align: center;
+  color: #6b7280;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  padding: 20px 0;
+}
+
 /* Ajustes para telas pequenas até 640px */
 @media (max-width: 640px) {
-  /* Coloca os campos de seleção em uma coluna no celular */
   .upload-grid {
     grid-template-columns: 1fr;
   }
 
-  /* Reduz ligeiramente o tamanho da fonte principal no celular */
   .verse-main-line {
     font-size: 1.1rem;
   }
-
 }
-

@@ -51,7 +51,7 @@
         <!-- Seletor da linha principal (letra maior + número do versículo) -->
         <div class="file-box">
           <!-- Rótulo da fonte principal -->
-          <label for="mainSourceSelect"><strong>Fonte principal (letra maior + nº):</strong></label><br />
+          <label for="mainSourceSelect"><strong>Fonte principal (letra maior):</strong></label><br />
 
           <!-- Começa sem versão selecionada por padrão -->
           <select id="mainSourceSelect" aria-label="Selecionar fonte principal">
@@ -66,48 +66,72 @@
       <!-- Barra de controles exibida após selecionar e carregar as versões -->
       <div class="controls" id="controls" style="display: none;">
 
-        <!-- Seletor de livro -->
-        <select id="bookSelect" aria-label="Selecionar livro"></select>
-
-        <!-- Seletor de capítulo -->
-        <select id="chapterSelect" aria-label="Selecionar capítulo"></select>
-
-        <!-- Grupo dos 4 botões de alinhamento exclusivos para a linha superior -->
-        <div class="align-group" role="group" aria-label="Alinhamento da linha superior">
-          <button type="button" class="align-btn active" data-pt-align="left" title="Alinhar linha superior à esquerda">
-            <span class="align-icon icon-left" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </span>
-          </button>
-
-          <button type="button" class="align-btn" data-pt-align="center" title="Centralizar linha superior">
-            <span class="align-icon icon-center" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </span>
-          </button>
-
-          <button type="button" class="align-btn" data-pt-align="right" title="Alinhar linha superior à direita">
-            <span class="align-icon icon-right" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </span>
-          </button>
-
-          <button type="button" class="align-btn" data-pt-align="justify" title="Distribuir / Justificar linha superior">
-            <span class="align-icon icon-justify" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </span>
-          </button>
+        <!-- Linha 1: Seletor de livro e capítulo -->
+        <div class="control-row">
+          <select id="bookSelect" aria-label="Selecionar livro"></select>
+          <select id="chapterSelect" aria-label="Selecionar capítulo"></select>
         </div>
-        <p></p>
-        <!-- Campo de busca por palavra -->
-        <input type="text" id="searchInput" placeholder="Buscar palavra" />
 
-        <!-- Botão para executar a busca -->
-        <button type="button" onclick="searchVerses()">Buscar</button>
-        <p></p>
+        <!-- Linha 2: Alinhamento da linha superior (menor) e da linha principal (maior) -->
+        <div class="control-row">
+          <!-- Caixinha 1: Texto menor (linha superior) -->
+          <div class="align-group" role="group" aria-label="Alinhamento do texto superior" title="Alinhamento do texto superior">
+            <button type="button" class="align-btn active" data-pt-align="left" title="Texto superior à esquerda">
+              <span class="align-icon icon-left" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+            <button type="button" class="align-btn" data-pt-align="center" title="Texto superior centralizado">
+              <span class="align-icon icon-center" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+            <button type="button" class="align-btn" data-pt-align="right" title="Texto superior à direita">
+              <span class="align-icon icon-right" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+            <button type="button" class="align-btn" data-pt-align="justify" title="Texto superior justificado">
+              <span class="align-icon icon-justify" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Caixinha 2: Texto maior (linha principal) -->
+          <div class="align-group" role="group" aria-label="Alinhamento do texto principal" title="Alinhamento do texto principal">
+            <button type="button" class="align-btn active" data-main-align="left" title="Texto principal à esquerda">
+              <span class="align-icon icon-left" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+            <button type="button" class="align-btn" data-main-align="center" title="Texto principal centralizado">
+              <span class="align-icon icon-center" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+            <button type="button" class="align-btn" data-main-align="right" title="Texto principal à direita">
+              <span class="align-icon icon-right" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+            <button type="button" class="align-btn" data-main-align="justify" title="Texto principal justificado">
+              <span class="align-icon icon-justify" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Linha 3: Campo de busca por palavra e botão Buscar -->
+        <div class="control-row">
+          <input type="text" id="searchInput" placeholder="Buscar palavra" />
+          <button type="button" onclick="searchVerses()">Buscar</button>
+        </div>
+
       </div>
 
-      
+    
 
     </header>
     
