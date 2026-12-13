@@ -123,7 +123,24 @@
           </div>
         </div>
 
-        <!-- Linha 3: Campo de busca por palavra e botão Buscar -->
+        <!-- Linha 3: Controles de tamanho de fonte lado a lado -->
+        <div class="control-row">
+          <!-- Tamanho da fonte da linha superior (menor) -->
+          <div class="font-size-group" role="group" aria-label="Tamanho da fonte superior" title="Tamanho da fonte superior">
+            <button type="button" class="font-btn" id="topFontDown" title="Diminuir letra superior" aria-label="Diminuir letra superior">A-</button>
+            <span class="font-size-tag" id="topFontLabel">82%</span>
+            <button type="button" class="font-btn" id="topFontUp" title="Aumentar letra superior" aria-label="Aumentar letra superior">A+</button>
+          </div>
+
+          <!-- Tamanho da fonte da linha principal (maior) -->
+          <div class="font-size-group" role="group" aria-label="Tamanho da fonte principal" title="Tamanho da fonte principal">
+            <button type="button" class="font-btn" id="mainFontDown" title="Diminuir letra principal" aria-label="Diminuir letra principal">A-</button>
+            <span class="font-size-tag" id="mainFontLabel">122%</span>
+            <button type="button" class="font-btn" id="mainFontUp" title="Aumentar letra principal" aria-label="Aumentar letra principal">A+</button>
+          </div>
+        </div>
+
+        <!-- Linha 4: Campo de busca por palavra e botão Buscar -->
         <div class="control-row">
           <input type="text" id="searchInput" placeholder="Buscar palavra" />
           <button type="button" onclick="searchVerses()">Buscar</button>

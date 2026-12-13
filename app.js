@@ -10,6 +10,10 @@ const loadedSources = {
   en: null
 };
 
+// valores iniciais para o tamanho da fonte do texto da biblia
+let topFontSizeRem = 0.82;
+let mainFontSizeRem = 1.22;
+
 // Armazena os versículos combinados por "Livro__Capítulo__Versículo"
 let mergedData = {};
 
@@ -56,6 +60,39 @@ document.addEventListener('DOMContentLoaded', () => {
   if (searchInput) {
     searchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') searchVerses();
+    });
+  }
+
+  const topFontDown = document.getElementById('topFontDown');
+  const topFontUp = document.getElementById('topFontUp');
+  const mainFontDown = document.getElementById('mainFontDown');
+  const mainFontUp = document.getElementById('mainFontUp');
+
+  if (topFontDown) {
+    topFontDown.addEventListener('click', () => {
+      topFontSizeRem = Math.max(0.60, +(topFontSizeRem - 0.06).toFixed(2));
+      applyFontSizes();
+    });
+  }
+
+  if (topFontUp) {
+    topFontUp.addEventListener('click', () => {
+      topFontSizeRem = Math.min(1.40, +(topFontSizeRem + 0.06).toFixed(2));
+      applyFontSizes();
+    });
+  }
+
+  if (mainFontDown) {
+    mainFontDown.addEventListener('click', () => {
+      mainFontSizeRem = Math.max(0.85, +(mainFontSizeRem - 0.08).toFixed(2));
+      applyFontSizes();
+    });
+  }
+
+  if (mainFontUp) {
+    mainFontUp.addEventListener('click', () => {
+      mainFontSizeRem = Math.min(2.00, +(mainFontSizeRem + 0.08).toFixed(2));
+      applyFontSizes();
     });
   }
 
@@ -470,4 +507,17 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+// Atualiza as variáveis CSS de tamanho de fonte e recalcula o alinhamento
+function applyFontSizes() {
+  document.documentElement.style.setProperty('--top-font-size', `${topFontSizeRem.toFixed(2)}rem`);
+  document.documentElement.style.setProperty('--main-font-size', `${mainFontSizeRem.toFixed(2)}rem`);
+
+  const topLabel = document.getElementById('topFontLabel');
+  const mainLabel = document.getElementById('mainFontLabel');
+  if (topLabel) topLabel.textContent = `${Math.round(topFontSizeRem * 100)}%`;
+  if (mainLabel) mainLabel.textContent = `${Math.round(mainFontSizeRem * 100)}%`;
+
+  requestAnimationFrame(alignTopToMainStart);
 }
