@@ -1,13 +1,15 @@
 // Mapeia cada opção do select para o caminho exato do arquivo na pasta do projeto
 const SOURCE_FILES = {
   pt: './biblialivre.csv',
-  en: './kjvlite_utf8.csv'
+  en: './kjvlite_utf8.csv',
+  it: './itriveduta.csv'
 };
 
 // Cache em memória para cada versão já carregada
 const loadedSources = {
   pt: null,
-  en: null
+  en: null,
+  it: null
 };
 
 // valores iniciais para o tamanho da fonte do texto da biblia
