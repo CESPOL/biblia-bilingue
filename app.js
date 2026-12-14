@@ -1,6 +1,6 @@
 // Mapeia cada opção do select para o caminho exato do arquivo na pasta do projeto
 const SOURCE_FILES = {
-  pt: './ACF.csv',
+  pt: './biblialivre.csv',
   en: './kjvlite_utf8.csv'
 };
 
@@ -282,20 +282,30 @@ async function handleSourceSelection() {
 }
 
 // Limpa marcações e ruídos de codificação do texto bíblico
+// Limpa notas/referências (<RF>...<Rf>), marcações (<FI>...<Fi>) e espaços extras
 function cleanBibleText(raw) {
   if (!raw) return '';
 
   return String(raw)
-    .replace(/<rf>[\s\S]*?<\/?rf>/gi, ' ')
-    .replace(/\b(Heb|Gr)\.\s+[^.?!;]+[.?!;]?/g, ' ')
+    // Remove blocos de referência/nota <RF>...<Rf> (ou </Rf>)
+    .replace(/<RF>[\s\S]*?<\/?rf>/gi, ' ')
+    // Remove qualquer "Ref. Livro cap:vers..." solto caso exista fora das tags
+    .replace(
+      /\bRef\.\s*-?\s*(?:\d\s*)?[A-ZÀ-Úa-zà-ú]+\s+\d+:\d+(?:[-–,;\s]+\d+(?::\d+)?|\s*[-–]\s*\d+)*(?:\s*;\s*(?:\d\s*)?[A-ZÀ-Úa-zà-ú]+\s+\d+:\d+(?:[-–,;\s]+\d+(?::\d+)?)*)*/g,
+      ' '
+    )
+    // Remove tags de itálico/acréscimo <FI> / <Fi> mantendo o texto interno
     .replace(/<\/?fi>/gi, '')
-    .replace(/<(cm|cl|pi\d*|ts\d*|fo|fr)>/gi, ' ')
+    // Remove eventuais outras tags HTML/XML remanescentes
     .replace(/<[^>]*>/g, ' ')
+    // Corrige artefatos de codificação caso apareçam
     .replace(/ÔÇª/g, '...')
     .replace(/ÔÇ£|ÔÇØ/g, '"')
     .replace(/ÔÇÿ|ÔÇÖ/g, "'")
     .replace(/ÔÇö|ÔÇô/g, '—')
+    // Normaliza espaços múltiplos e remove espaço antes de pontuação
     .replace(/\s+/g, ' ')
+    .replace(/\s+([.,;:!?])/g, '$1')
     .trim();
 }
 
