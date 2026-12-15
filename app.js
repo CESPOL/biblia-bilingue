@@ -2,14 +2,18 @@
 const SOURCE_FILES = {
   pt: './biblialivre.csv',
   en: './kjvlite_utf8.csv',
-  it: './itriveduta.csv'
+  it: './itriveduta.csv',
+  fr: './DarbyFR2.csv',
+  es: './sparv.csv'
 };
 
 // Cache em memória para cada versão já carregada
 const loadedSources = {
   pt: null,
   en: null,
-  it: null
+  it: null,
+  fr: null,
+  es: null
 };
 
 // valores iniciais para o tamanho da fonte do texto da biblia
